@@ -7,7 +7,18 @@ jobs:
       matrix:
         python-version: ["3.9", "3.12"]
     steps:
-      - uses: actions/checkout@v4
+      # This repository uses the SHA-256 object format. actions/checkout
+      # initialises a SHA-1 repository and cannot fetch SHA-256 commits
+      # ("couldn't find remote ref <sha>"), so check out manually with a
+      # SHA-256 aware clone instead.
+      - name: Checkout (SHA-256 aware)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git clone --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" .
+          git fetch --depth 1 origin "${{ github.sha }}"
+          git checkout --detach "${{ github.sha }}"
+          git remote set-url origin "https://github.com/${{ github.repository }}.git"
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
