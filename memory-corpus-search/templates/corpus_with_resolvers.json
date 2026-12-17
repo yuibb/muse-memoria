@@ -1,0 +1,78 @@
+{
+  "sources": [
+    {
+      "id": "index",
+      "kind": "memory",
+      "authority": "canonical",
+      "paths": ["MEMORY.md"],
+      "chunker": "heading"
+    },
+    {
+      "id": "journal",
+      "kind": "journal",
+      "authority": "canonical",
+      "paths": ["memory/*.md"],
+      "chunker": "heading"
+    },
+    {
+      "id": "goals",
+      "kind": "goal",
+      "authority": "canonical",
+      "paths": ["goals/*/GOAL.md"],
+      "chunker": "heading"
+    },
+    {
+      "id": "derived",
+      "kind": "derived",
+      "authority": "derived",
+      "paths": ["derived/*.md"],
+      "chunker": "heading"
+    },
+    {
+      "id": "queue",
+      "kind": "queue",
+      "authority": "ephemeral",
+      "paths": ["candidates.md", "open_findings.md"],
+      "chunker": "record"
+    }
+  ],
+  "authority_resolvers": [
+    {
+      "type": "corpus_explicit",
+      "priority": 10,
+      "path": "derived/**",
+      "authority": "derived"
+    },
+    {
+      "type": "path_date_folder",
+      "priority": 20,
+      "regex": "(^|/)backup-\\d{8}/",
+      "authority": "archived"
+    },
+    {
+      "type": "frontmatter",
+      "priority": 30,
+      "key": "status",
+      "value": "archived",
+      "authority": "archived"
+    },
+    {
+      "type": "ledger_table",
+      "priority": 40,
+      "ledger_path": "goal_inventory.md",
+      "close_keyword": "クローズ",
+      "authority": "archived",
+      "kind": "goal"
+    },
+    {
+      "type": "item_status",
+      "priority": 1,
+      "field": "status",
+      "map": {
+        "closed": "archived",
+        "active": "canonical",
+        "trial": "canonical"
+      }
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+{"query": "バックアップと安全適用 スナップショット", "expect_marker": ["apply_patch.py", "スナップショット"], "frame": "paraphrase"}
+{"query": "CHECK-2026-ALPHA", "expect_marker": ["CHECK-2026-ALPHA"], "frame": "exact"}
+{"query": "expired zombie phrase", "forbid_source": "derived/SUMMARY.md", "frame": "negative"}
+{"query": "アーカイブ済みテストゴール", "expect_marker": ["アーカイブ済みテストゴール"], "frame": "archived_recall"}

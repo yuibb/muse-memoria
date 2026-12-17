@@ -1,0 +1,4 @@
+{"query": "バックアップ手順とハッシュゲート", "expect_marker": ["apply_patch.py", "スナップショット"], "frame": "paraphrase"}
+{"query": "CHECK-2026-ALPHA", "expect_marker": ["CHECK-2026-ALPHA"], "frame": "exact"}
+{"query": "非公開の下書き候補", "forbid_source": "candidates.md", "frame": "negative"}
+{"query": "古いアーカイブ済みゴール", "expect_marker": ["アーカイブ済みテストゴール"], "frame": "archived_recall"}

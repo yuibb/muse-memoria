@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "path": "examples/memory/MEMORY.md",
+      "replacements": [
+        {
+          "old": "- ステータス: active",
+          "new": "- ステータス: verified"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+[
+  {
+    "id": "index",
+    "kind": "memory",
+    "authority": "canonical",
+    "paths": ["MEMORY.md"],
+    "chunker": "heading"
+  },
+  {
+    "id": "journal",
+    "kind": "journal",
+    "authority": "canonical",
+    "paths": ["memory/*.md"],
+    "chunker": "heading"
+  },
+  {
+    "id": "goals",
+    "kind": "goal",
+    "authority": "canonical",
+    "paths": ["goals/*/GOAL.md"],
+    "chunker": "heading"
+  },
+  {
+    "id": "ledger",
+    "kind": "ledger",
+    "authority": "canonical",
+    "paths": ["goal_inventory.md"],
+    "chunker": "record"
+  },
+  {
+    "id": "skill",
+    "kind": "skill",
+    "authority": "canonical",
+    "paths": ["skills/*/SKILL.md"],
+    "chunker": "heading"
+  },
+  {
+    "id": "derived",
+    "kind": "derived",
+    "authority": "derived",
+    "paths": ["derived/*.md"],
+    "chunker": "heading"
+  }
+]

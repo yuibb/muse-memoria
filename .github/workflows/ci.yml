@@ -1,0 +1,48 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Guard against build artifacts and home paths
+        run: |
+          ! find . -name "__pycache__" -o -name "*.pyc" | grep .
+          ! grep -rnE "/(home|Users)/[A-Za-z0-9._-]+/" --include="*.py" --include="*.md" --include="*.json" --include="*.jsonl" --include="*.yml" --include="*.txt" .
+      - name: Package tests (stdlib only)
+        run: python memory-hygiene/scripts/tests_package.py
+      - name: Fixture commands (README section 5)
+        run: |
+          python memory-hygiene/scripts/revalidate.py examples/candidates.md \
+            --mode all-active --home-dir examples/memory
+          python memory-hygiene/scripts/check_pending.py examples/open_findings.md --today 2026-12-08
+          python memory-hygiene/scripts/check_ledger.py \
+            --ledger examples/asset-ledger.md --skills-dir examples/memory/skills
+          cp examples/memory/MEMORY.md /tmp/MEMORY.md.bak
+          cp examples/manifest.json /tmp/manifest.json
+          python memory-hygiene/scripts/apply_patch.py --prepare /tmp/manifest.json
+          python memory-hygiene/scripts/apply_patch.py --apply /tmp/manifest.json
+          mv /tmp/MEMORY.md.bak examples/memory/MEMORY.md
+      - name: Fixture bench (BM25, stdlib only)
+        run: |
+          python memory-corpus-search/scripts/memory_search.py \
+            --root examples/memory --corpus examples/corpus.json --index-dir /tmp/mh-idx \
+            update --no-embed
+          python memory-corpus-search/bench/run_bench.py \
+            --root examples/memory --corpus examples/corpus.json --index-dir /tmp/mh-idx \
+            --queries examples/queries.jsonl --no-embed
+      - name: Standalone module tests
+        run: |
+          mkdir -p /tmp/standalone-hygiene /tmp/standalone-search
+          cp -r memory-hygiene/* /tmp/standalone-hygiene/
+          cp -r memory-corpus-search/* /tmp/standalone-search/
+          python /tmp/standalone-hygiene/scripts/tests_package.py
+          python /tmp/standalone-search/scripts/memory_search.py \
+            --root examples/memory --corpus examples/corpus.json --index-dir /tmp/mh-idx2 \
+            update --no-embed

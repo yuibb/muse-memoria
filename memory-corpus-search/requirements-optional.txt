@@ -1,0 +1,7 @@
+# 埋め込み／再ランキングを使う場合の任意依存（BM25 モードでは不要）
+# バージョンは目安。モデルの入手とライセンスは THIRD_PARTY_NOTICES.md を参照。
+numpy>=1.24
+onnxruntime>=1.16
+tokenizers>=0.15
+# 設定ファイルを YAML 形式で書く場合のみ必要（JSON 形式なら不要）
+pyyaml>=6.0

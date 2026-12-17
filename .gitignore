@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+.venv/
+# 検索インデックス生成物・モデルファイルは同梱しない
+index/
+*.onnx
+*.onnx.data
+model/
+models/

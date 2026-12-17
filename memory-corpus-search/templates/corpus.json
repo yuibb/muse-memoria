@@ -1,0 +1,69 @@
+[
+  {
+    "id": "index",
+    "kind": "memory",
+    "authority": "canonical",
+    "paths": ["MEMORY.md"],
+    "chunker": "heading"
+  },
+  {
+    "id": "journal",
+    "kind": "journal",
+    "authority": "canonical",
+    "paths": ["memory/*.md"],
+    "chunker": "heading"
+  },
+  {
+    "id": "goals",
+    "kind": "goal",
+    "authority": "canonical",
+    "paths": ["goals/*/GOAL.md"],
+    "chunker": "heading"
+  },
+  {
+    "id": "ledger",
+    "kind": "ledger",
+    "authority": "canonical",
+    "paths": [
+      "goal_inventory.md",
+      "asset-ledger.md",
+      "canonical-map.md"
+    ],
+    "chunker": "record"
+  },
+  {
+    "id": "log",
+    "kind": "log",
+    "authority": "canonical",
+    "paths": [
+      "improvement-log.md",
+      "self-reviews/*.md"
+    ],
+    "exclude": ["open_findings.md"],
+    "chunker": "record"
+  },
+  {
+    "id": "skill",
+    "kind": "skill",
+    "authority": "canonical",
+    "paths": ["skills/*/SKILL.md"],
+    "chunker": "heading"
+  },
+  {
+    "id": "queue",
+    "kind": "queue",
+    "authority": "ephemeral",
+    "paths": [
+      "candidates.md",
+      "open_findings.md"
+    ],
+    "chunker": "record"
+  },
+  {
+    "id": "derived",
+    "kind": "derived",
+    "authority": "derived",
+    "paths": ["derived/*.md"],
+    "chunker": "heading"
+  }
+]

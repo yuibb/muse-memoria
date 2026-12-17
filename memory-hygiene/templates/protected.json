@@ -1,0 +1,5 @@
+{
+  "protected_globs": [
+    "<memory-root>/AGENTS.md"
+  ]
+}
