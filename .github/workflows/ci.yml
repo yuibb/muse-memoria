@@ -2,10 +2,16 @@ name: CI
 on: [push, pull_request]
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        python-version: ["3.9", "3.12"]
+        include:
+          # Python 3.9 is no longer offered on the latest Ubuntu image,
+          # so the 3.9 leg (the package floor) runs on ubuntu-22.04.
+          - python-version: "3.9"
+            os: ubuntu-22.04
+          - python-version: "3.12"
+            os: ubuntu-latest
     steps:
       # This repository uses the SHA-256 object format. actions/checkout
       # initialises a SHA-1 repository and cannot fetch SHA-256 commits
