@@ -44,7 +44,11 @@ class Candidate:
 
 
 def split_sections(md_text: str) -> Dict[str, str]:
-    """candidates.md を ## 見出し単位の辞書に分割する。"""
+    """candidates.md を ## 見出し単位の辞書に分割する。
+
+    HTML コメント（<!-- ... -->）内は書式例として解釈しないため、先に除去する。
+    """
+    md_text = re.sub(r"<!--.*?-->", "", md_text, flags=re.DOTALL)
     sections: Dict[str, str] = {}
     current = "_root"
     buf: List[str] = []

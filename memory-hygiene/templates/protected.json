@@ -1,5 +1,1 @@
-{
-  "protected_globs": [
-    "<memory-root>/AGENTS.md"
-  ]
-}
+{"protected_globs":["~/AGENTS.md","~/MEMORY.md"]}

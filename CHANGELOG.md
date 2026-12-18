@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.1]（2026-12-18、導入者フィードバック対応）
+
+- `revalidate.py` / `check_pending.py` が HTML コメント内の書式例を実エントリとして解釈してしまう問題を修正。雛形（`templates/candidates.md`、`templates/open_findings.md`）をそのままコピーしても、初回実行でエラー・要確認にならなくなった。
+- `templates/protected.json` の初期値をプレースホルダから `~/AGENTS.md` と `~/MEMORY.md`（ホーム相対）へ変更し、初期状態でも保護が効くようにした。
+- BM25 のみの検索で、一致しなかったチャンク（スコア 0）が結果上位に並ぶ問題を修正。スコア 0 のチャンクは結果に含めない。
+- README に、BM25 のみで導入した場合の性能の目安（フィクスチャベンチと小規模コーパスでの実測）を追加。
+- README 冒頭に、本リポジトリが Git の SHA-256 形式であることと、`actions/checkout` が使えない旨の注意を追加。
+
 ## [0.1.0]（初版）
 
 - ライセンスを MIT License に決定し、`LICENSE` を配置。

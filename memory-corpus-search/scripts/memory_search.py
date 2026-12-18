@@ -2240,6 +2240,10 @@ def cmd_search(
             file=sys.stderr,
         )
         eff_cross_floor = MIN_CROSS_LANG_FLOOR_DENSE
+    if search_mode == "bm25_only":
+        # BM25 で一致しなかったチャンク（スコア 0）は結果に含めない。
+        # 0 スコアのまま並べると「当たっていない」ことが分からなくなるため。
+        fused_main = [(i, s) for i, s in fused_main if s > 0]
     if expand:
         results_main = expand_results(fused_main, chunks, set(cand_main), top, map_path)
     else:

@@ -38,13 +38,25 @@ class PendingEntry:
 
 
 def parse_pending_section(lines: List[str]) -> List[PendingEntry]:
-    """## Pending verification セクションから箇条書きエントリを抽出する。"""
+    """## Pending verification セクションから箇条書きエントリを抽出する。
+
+    HTML コメント（<!-- ... -->）内は書式例として解釈しない（行番号は保持する）。
+    """
     in_section = False
+    in_comment = False
     entries: List[PendingEntry] = []
     current: Optional[PendingEntry] = None
 
     for idx, raw_line in enumerate(lines):
         line = raw_line.rstrip("\r\n")
+        if in_comment:
+            if "-->" in line:
+                in_comment = False
+            continue
+        if "<!--" in line:
+            if "-->" not in line.split("<!--", 1)[1]:
+                in_comment = True
+            continue
         if not in_section:
             if _SECTION_RE.match(line):
                 in_section = True

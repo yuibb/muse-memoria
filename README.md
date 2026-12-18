@@ -5,6 +5,8 @@ Markdown ファイル群で長期メモリを運用する LLM エージェント
 
 > **English summary**: Documentation in this repository is written in Japanese. This package provides two loosely coupled modules for LLM agents that keep long-term memory in Markdown files: *memory-hygiene* (safe cleanup with human approval gates, hash-gated patching, and exit revalidation) and *memory-corpus-search* (structured corpus search that excludes archived/derived layers by default). The core runs on the Python 3.9+ standard library only (BM25 search included); local embeddings and cross-encoder reranking are optional add-ons.
 
+> **注意（Git のオブジェクト形式）**: 本リポジトリは Git の **SHA-256 形式**で作成されています。通常の `git clone` はそのまま使えますが、`actions/checkout` は SHA-1 前提のため、このリポジトリの取得で失敗します。CI で使う場合は、本リポジトリの [.github/workflows/ci.yml](.github/workflows/ci.yml) のように手動 clone へ置き換えてください。
+
 **読み方**: このページは「概要 → 他のツールとの比較 → 導入法 → 詳細」の順に読めます。まず動かしてみたい場合は [§3 導入法](#3-導入法) から始めてください。  
 別文書から入る場合、全体像は [全体説明（SYSTEM_OVERVIEW）](docs/SYSTEM_OVERVIEW.md)、人間／AI／スクリプトの役割分担は [役割別アクション要約（ACTION_SUMMARY）](docs/ACTION_SUMMARY.md)、仕様・運用ルール・設計原則の詳細は [詳細仕様（SPEC）](docs/SPEC.md) を参照してください。
 
@@ -80,8 +82,8 @@ cp examples/manifest.json /tmp/manifest.json
 python3 memory-hygiene/scripts/apply_patch.py --prepare /tmp/manifest.json
 # ↑ 出力された対象ファイルと変更前後のハッシュを確認してから適用する
 python3 memory-hygiene/scripts/apply_patch.py --apply /tmp/manifest.json
-# ※ WARNING: protected_globs にプレースホルダが残っています… と出たら、
-#    雛形の protected.json が未設定のためで、サンプル実行では正常です
+# ※ 雛形の protected.json は ~/AGENTS.md と ~/MEMORY.md を保護対象にしています。
+#    自分の配置に合わせて書き換えてください（対象ファイルは自動で --stage 扱いになります）
 mv /tmp/MEMORY.md.bak examples/memory/MEMORY.md
 
 # 3. pending verification 判定 / 資産台帳突合
@@ -231,6 +233,8 @@ Markdown で長期メモリを運用し続けると、次の 4 形態の「腐�
 - **初期化時間**: 約16.5秒 → 約5.6秒
 
 残っている難しいケースは数件に絞られており、過学習（ベンチマークへの合わせ込み）を避けるため、ここで調整を打ち止めにしています。計測の詳細や BM25 キャッシュ永続化を見送った判断理由は [SPEC §5.4](docs/SPEC.md#54-性能の実測とキャッシュ永続化を見送った理由)・[§7](docs/SPEC.md#7-性能実測サマリー) を参照してください。
+
+**BM25 のみで導入した場合の目安**（上表は埋め込み＋リランカー構成の数字です）: 同梱フィクスチャ（`examples/`、10 チャンク）でのベンチは 4 カテゴリ（言い換え／完全一致／否定／アーカイブ）とも全問正解です。規模の目安として、20 ファイル・181 チャンクのコーパスでは索引作成 0.06 秒、検索は 1 件あたり約 0.2 秒（いずれもプロセス起動込み、開発 VM 実測）でした。数十ファイル・数百チャンク規模であれば、BM25 のみでも体感は即時です。言い換えへの弱さが気になる場合に、埋め込みの追加を検討してください。
 
 ### 4.6 既知の限界と未決定事項
 
