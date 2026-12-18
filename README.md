@@ -83,7 +83,8 @@ python3 memory-hygiene/scripts/apply_patch.py --prepare /tmp/manifest.json
 # ↑ 出力された対象ファイルと変更前後のハッシュを確認してから適用する
 python3 memory-hygiene/scripts/apply_patch.py --apply /tmp/manifest.json
 # ※ 雛形の protected.json は ~/AGENTS.md と ~/MEMORY.md を保護対象にしています。
-#    自分の配置に合わせて書き換えてください（対象ファイルは自動で --stage 扱いになります）
+#    自分の配置に合わせて書き換えてください（対象ファイルは自動で --stage 扱いになります）。
+#    保護グロブが実在ファイルに1件も当たらない場合は警告が出ます（保護が効いていない合図です）
 mv /tmp/MEMORY.md.bak examples/memory/MEMORY.md
 
 # 3. pending verification 判定 / 資産台帳突合

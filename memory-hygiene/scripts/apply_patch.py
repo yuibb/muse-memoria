@@ -12,6 +12,7 @@ import argparse
 from datetime import datetime
 import difflib
 import fnmatch
+import glob
 import hashlib
 import json
 import os
@@ -85,13 +86,95 @@ def load_protected_globs(protected_path: str) -> List[str]:
     return globs
 
 
+def _split_path_parts(path: str) -> List[str]:
+    """正規化済みパスをルート＋各セグメントのリストに分解する。"""
+    norm = os.path.normpath(path)
+    parts: List[str] = []
+    while True:
+        head, tail = os.path.split(norm)
+        if tail:
+            parts.append(tail)
+            norm = head
+        else:
+            if head:
+                parts.append(head)
+            break
+    parts.reverse()
+    return parts
+
+
+def _match_parts(path_parts: List[str], pat_parts: List[str]) -> bool:
+    """パスセグメント列同士を glob 規則で照合する（`**` は 0 階層以上に一致、単一 `*` は階層を跨がない）。"""
+    m, n = len(path_parts), len(pat_parts)
+    memo: Dict[Tuple[int, int], bool] = {}
+
+    def dp(i: int, j: int) -> bool:
+        key = (i, j)
+        if key in memo:
+            return memo[key]
+        if j == n:
+            res = i == m
+        elif pat_parts[j] == "**":
+            res = dp(i, j + 1) or (i < m and dp(i + 1, j))
+        elif i < m and fnmatch.fnmatch(path_parts[i], pat_parts[j]):
+            res = dp(i + 1, j + 1)
+        else:
+            res = False
+        memo[key] = res
+        return res
+
+    return dp(0, 0)
+
+
+def match_protected_glob(raw_path: str, pat: str) -> bool:
+    """パスが保護グロブに一致するかを判定する（警告側と保護判定側の単一正本）。
+
+    `**` は 0 階層以上のディレクトリにマッチし、単一 `*` はディレクトリ区切りを跨がない。
+    シンボリックリンク経由（abs）および実パス経由（real）の双方で照合する。
+    """
+    abs_target = os.path.abspath(os.path.expanduser(raw_path))
+    real_target = os.path.realpath(abs_target)
+    abs_pat = os.path.abspath(os.path.expanduser(pat))
+    real_pat = os.path.realpath(abs_pat)
+    return (
+        _match_parts(_split_path_parts(abs_target), _split_path_parts(abs_pat))
+        or _match_parts(_split_path_parts(real_target), _split_path_parts(real_pat))
+    )
+
+
+def warn_if_protected_matches_nothing(protected_path: str) -> None:
+    """保護グロブが実在ファイルに1件もマッチしない場合に警告する。
+
+    雛形の初期値（~/AGENTS.md 等）はメモリ本体がホーム直下でない配置では
+    何にも当たらず、「警告が出ない＝保護が効いている」という誤認を生む。
+    その状態を黙って通さないための安全網（適用自体は止めない）。
+    """
+    globs = load_protected_globs(protected_path)
+    if not globs:
+        print(
+            "WARNING: protected_globs が空です（保護対象が1件も登録されていません）",
+            file=sys.stderr,
+        )
+        return
+    for pat in globs:
+        if "<" in pat:
+            continue  # プレースホルダは load_protected_globs 側で警告済み
+        for cand in glob.glob(os.path.expanduser(pat), recursive=True):
+            if os.path.isfile(cand) and match_protected_glob(cand, pat):
+                return
+    print(
+        "WARNING: protected_globs が実在ファイルに1件もマッチしません: "
+        + ", ".join(globs)
+        + "（protected.json を自分のメモリ配置に合わせて書き換えるまで、保護は効いていません）",
+        file=sys.stderr,
+    )
+
+
 def classify_path(raw_path: str, protected_path: str = DEFAULT_PROTECTED_PATH) -> Tuple[bool, str]:
     abs_target = os.path.abspath(os.path.expanduser(raw_path))
     real_target = os.path.realpath(abs_target)
     for pat in load_protected_globs(protected_path):
-        abs_pat = os.path.abspath(os.path.expanduser(pat))
-        real_pat = os.path.realpath(abs_pat)
-        if fnmatch.fnmatch(abs_target, abs_pat) or fnmatch.fnmatch(real_target, real_pat):
+        if match_protected_glob(raw_path, pat):
             return True, f"保護グロブ一致 ({pat})"
 
     if os.path.exists(real_target):
@@ -257,6 +340,7 @@ def cmd_apply(manifest_path: str, staging_dir: str, protected_path: str, root: O
     preflight_rc = _preflight_entries(entries)
     if preflight_rc != EXIT_OK:
         return preflight_rc
+    warn_if_protected_matches_nothing(protected_path)
 
     stage_root: Optional[str] = None
 
@@ -359,6 +443,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         if args.verify:
             return cmd_verify(args.verify)
         if args.classify:
+            warn_if_protected_matches_nothing(args.protected)
             is_prot, reason = classify_path(args.classify, args.protected)
             label = "protected" if is_prot else "normal"
             print(f"{label}: {args.classify} ({reason})")

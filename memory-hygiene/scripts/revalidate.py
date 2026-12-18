@@ -20,6 +20,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
+from md_comments import strip_html_comments  # noqa: E402
 from verify_quotes import (  # noqa: E402
     QuoteEvidence,
     build_line_starts,
@@ -47,8 +48,10 @@ def split_sections(md_text: str) -> Dict[str, str]:
     """candidates.md を ## 見出し単位の辞書に分割する。
 
     HTML コメント（<!-- ... -->）内は書式例として解釈しないため、先に除去する。
+    除去は改行を保持し、コードスパン／フェンス内の `<!--` は対象にしない
+    （md_comments.strip_html_comments）。
     """
-    md_text = re.sub(r"<!--.*?-->", "", md_text, flags=re.DOTALL)
+    md_text = strip_html_comments(md_text)
     sections: Dict[str, str] = {}
     current = "_root"
     buf: List[str] = []

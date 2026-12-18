@@ -2257,7 +2257,15 @@ def cmd_search(
         hits = [i for i in cand_main if any(p in chunks[i]["text"].lower() for p in q_low)]
         hits.sort(key=lambda i: (-sum(p in chunks[i]["text"].lower() for p in q_low),
                                  -score_map.get(i, 0.0)))
-        for i in hits[:2]:
+        for i in hits:
+            if len(boosted) >= 2:
+                break
+            # BM25-only ではスコア 0 のチャンクを結果に含めない（引用一致でも同じ。
+            # score_candidates が 0.0 を返すのは予約枠ゲートの評価・explain 件数の
+            # ためで、表示経路（メイン／引用ブースト）ではここで落とす。
+            # 予約枠は _evaluate_reserve_gate が b_val > 0 を要求済み）
+            if search_mode == "bm25_only" and score_map.get(i, 0.0) <= 0:
+                continue
             boosted.append((i, score_map.get(i, 0.0), None))
 
     seen_b = {b[0] for b in boosted}

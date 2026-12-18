@@ -11,7 +11,7 @@
 ## 2. 保護ファイルと二段階ステージ適用アダプタ
 - **用途**: `AGENTS.md` のように直接の上書きを避けたい重要ファイルや、権限上エージェントが直接書けないファイルを扱う場合。
 - **連携方法**:
-  - `templates/protected.json` に保護グロブを登録すると、`apply_patch.py --apply` は対象ファイルを直接書き換えず、`staging/<timestamp>/` に `after.txt`、`change.diff`、`meta.json` を出力します。
+  - `templates/protected.json` に保護グロブを登録すると、`apply_patch.py --apply` は対象ファイルを直接書き換えず、`staging/<timestamp>/` に `after.txt`、`change.diff`、`meta.json` を出力します。雛形の初期値（`~/AGENTS.md`、`~/MEMORY.md`）が自分の配置に当たらない場合、保護グロブが実在ファイルに1件もマッチしない旨の警告が出ます。その場合は実パスへ書き換えてください。
   - 別の承認済みエディタやホスト側ツールで `after.txt` を反映したあと、`apply_patch.py --verify <staging-dir>` でハッシュ一致を検証します。
 
 ## 3. 外部バックアップアダプタ
